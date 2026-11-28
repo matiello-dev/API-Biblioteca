@@ -68,7 +68,7 @@ export async function criarLivroCompleto(livro, autorIds) {
 //nao vou criar um novo repository so para uma query da tabela de editoras
 
 export async function obterEditoraPorId(id) {
-  const editora = await pool.query("SELECT * FROM editoras WHERE id = $1").get(id);
+  const editora = await pool.query("SELECT * FROM editoras WHERE id = $1", [id]);
   return editora;
 }
 export async function obterISBNExistente(isbn) {
