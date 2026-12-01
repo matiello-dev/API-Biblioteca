@@ -1,14 +1,14 @@
 import * as emprestimoRepository from "../repository/emprestimoRepository.js";
 import { Emprestimo } from "../model/emprestimo.js";
 import { leitorPorId } from "../repository/leitorRepository.js";
-import { obterExemplarPorId } from "../repository/exemplarRepository.js";
+import { obterExemplarPorId } from "../repository/livroRepository.js";
 
 const LIMITE_EMPRESTIMOS_ABERTOS = 3;
 
 export async function emprestarLivro(exemplarId, leitorId) {
   const emprestimo = new Emprestimo(exemplarId, leitorId); // 400
 
-  const exemplar = await emprestimoRepository.obterExemplaresLivros(exemplarId);
+  const exemplar = await obterExemplarPorId(exemplarId);
   if (!exemplar) {
     const erro = new Error("Exemplar não encontrado");
     erro.status = 404;

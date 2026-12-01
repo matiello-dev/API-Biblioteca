@@ -135,3 +135,11 @@ export async function obterExemplaresLivros(id) {
 
   return rows;
 }
+
+export async function obterExemplarPorId(id) {
+  const { rows } = await pool.query(
+    "SELECT id, livro_id, codigo, estado FROM exemplares WHERE id = $1",
+    [id]
+  );
+  return rows[0];
+}
