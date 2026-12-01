@@ -95,3 +95,18 @@ export async function registrarDevolucao(id, exemplarId, multa) {
   }
   return obterEmprestimoPorId(id);
 }
+
+export async function renovarEmprestimo(id, dias) {
+  const { rows } = await pool.query(
+    `UPDATE emprestimos
+     SET devolver_ate = devolver_ate + $1::int
+     WHERE id = $2 AND devolvido_em IS NULL
+     RETURNING id, exemplar_id, leitor_id,
+               emprestado_em::text AS emprestado_em,
+               devolver_ate::text AS devolver_ate,
+               devolvido_em::text AS devolvido_em,
+               multa`,
+    [dias, id]
+  );
+  return rows[0];
+}

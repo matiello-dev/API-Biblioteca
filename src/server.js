@@ -46,6 +46,7 @@ app.delete("/livros/:id", livroController.deletarLivro); //deleta um livro pelo 
 app.get("/livros/:id/exemplares", livroController.obterExemplaresLivros)// obter exemplares livros
 app.post("/emprestimos", emprestimoController.emprestarLivro); //empresta um livro
 app.patch("/emprestimos/:id/devolver", emprestimoController.devolverEmprestimo); //devolve um livro
+app.patch("/emprestimos/:id/renovar", emprestimoController.renovarEmprestimo); //renova um empréstimo
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.listen(PORTA, () => {

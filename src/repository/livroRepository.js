@@ -57,19 +57,44 @@ async function criarLivroAutor(livroId, autorId) {
     [livroId, autorId]
   );
 }
-export async function criarLivroCompleto(livro, autorIds) {
-  const livroCriado = livro
-  for (const autorId of autorIds) {
-    await criarLivroAutor(livroCriado.id, autorId);
-  }
-  return livroCriado;
-}
 
+export async function criarLivroCompleto(livro, autorIds) {
+  const client = await pool.connect();
+  let livroId;
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `INSERT INTO livros (titulo, isbn, ano, editora_id)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id`,
+      [livro.titulo, livro.isbn, livro.ano, livro.editoraId]
+    );
+    livroId = rows[0].id;
+    for (const autorId of autorIds) {
+      await client.query(
+        "INSERT INTO livro_autor (livro_id, autor_id) VALUES ($1, $2)",
+        [livroId, autorId]
+      );
+    }
+    await client.query("COMMIT");
+  } catch (erro) {
+    await client.query("ROLLBACK");
+    if (erro.code === "23505") { // ISBN criado por outra requisição no meio do caminho
+      const erro409 = new Error("ISBN já existente");
+      erro409.status = 409;
+      throw erro409;
+    }
+    throw erro;
+  } finally {
+    client.release();
+  }
+  return obterLivroPorId(livroId);
+}
 //nao vou criar um novo repository so para uma query da tabela de editoras
 
 export async function obterEditoraPorId(id) {
-  const editora = await pool.query("SELECT * FROM editoras WHERE id = $1", [id]);
-  return editora;
+  const { rows } = await pool.query("SELECT * FROM editoras WHERE id = $1", [id]);
+  return rows[0];
 }
 export async function obterISBNExistente(isbn) {
   const { rows } = await pool.query("SELECT * FROM livros WHERE isbn = $1", [isbn]);

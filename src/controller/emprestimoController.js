@@ -30,3 +30,17 @@ export async function devolverEmprestimo(request, response) {
       .json({ error: error.status ? error.message : "Erro ao devolver empréstimo" });
   }
 }
+
+export async function renovarEmprestimo(request, response) {
+  try {
+    const { id } = request.params;
+    if (id === undefined || isNaN(id)) {
+      return response.status(400).json({ error: "ID inválido" });
+    }
+    const emprestimo = await emprestimoLogic.renovarEmprestimo(Number(id));
+    response.json(emprestimo);
+  } catch (error) {
+    console.error("Erro ao renovar empréstimo:", error);
+    response.status(error.status || 500).json({ error: error.status ? error.message : "Erro ao renovar empréstimo" });
+  }
+}
