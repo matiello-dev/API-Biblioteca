@@ -10,8 +10,8 @@ export class Livro {
            erro.status = 400;
             throw erro;
         }
-        if(titulo.trim().length > 150 || titulo.trim().length < 10) {
-            const erro = new Error("O título deve ter entre 10 e 150 caracteres");
+        if(titulo.trim().length > 150 || titulo.trim().length < 4) {
+            const erro = new Error("O título deve ter entre 4 e 150 caracteres");
             erro.status = 400;
             throw erro;
         }
